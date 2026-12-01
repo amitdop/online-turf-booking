@@ -2,6 +2,7 @@ import express from 'express';
 const router = express.Router();
 import {
     getTurfs,
+    getNearbyTurfs,
     getTurfById,
     createTurf,
     getAllTurfsAdmin,
@@ -13,6 +14,7 @@ import {
 import { protect, owner, admin } from '../middleware/authMiddleware.js';
 
 router.route('/').get(getTurfs).post(protect, owner, createTurf);
+router.route('/nearby').get(getNearbyTurfs);
 router.route('/owner/my-turfs').get(protect, owner, getOwnerTurfs);
 router.route('/admin/all').get(protect, admin, getAllTurfsAdmin);
 router.route('/:id/approve').put(protect, admin, approveTurf);

@@ -26,7 +26,7 @@ const Register = () => {
 
     useEffect(() => {
         if (userInfo) {
-            navigate('/');
+            navigate(userInfo.role === 'owner' ? '/owner/turfs' : '/');
         }
     }, [navigate, userInfo]);
 
@@ -54,7 +54,7 @@ const Register = () => {
             newErrors.email = 'Please enter a valid email address';
         }
 
-        const cleanPhone = formData.phone.replace(/[\s\-]/g, '');
+        const cleanPhone = formData.phone.replace(/[\s-]/g, '');
         if (!formData.phone.trim()) {
             newErrors.phone = 'Phone number is required';
         } else if (!phoneRegex.test(cleanPhone)) {
@@ -90,7 +90,7 @@ const Register = () => {
             const { data } = await api.post('/users', formData);
             dispatch(setCredentials({ ...data }));
             toast.success('Account created successfully!');
-            navigate('/');
+            navigate(data.role === 'owner' ? '/owner/turfs' : '/');
         } catch (err) {
             toast.error(err?.response?.data?.message || 'Registration failed');
         } finally {
@@ -99,7 +99,7 @@ const Register = () => {
     };
 
     return (
-        <div className="min-h-[90vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-50/50">
+        <div className="min-h-[90vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-background">
             <div className="max-w-xl w-full space-y-8 bg-white p-10 rounded-[3rem] shadow-2xl shadow-primary/5 border border-slate-100">
                 <div className="text-center">
                     <h2 className="mt-6 text-4xl font-black text-slate-900 tracking-tight">

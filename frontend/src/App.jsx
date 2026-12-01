@@ -1,4 +1,5 @@
 import { Routes, Route } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import MainLayout from './layouts/MainLayout';
 import Home from './pages/user/Home';
 import Login from './pages/user/Login';
@@ -21,33 +22,36 @@ import Settings from './pages/admin/Settings';
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<MainLayout />}>
-        <Route index element={<Home />} />
-        <Route path="login" element={<Login />} />
-        <Route path="register" element={<Register />} />
-        <Route path="turfs" element={<Turfs />} />
-        <Route path="turfs/:id" element={<TurfDetails />} />
-        <Route path="profile" element={<Profile />} />
-        <Route path="about" element={<About />} />
-      </Route>
+    <MotionConfig reducedMotion="user">
+      <Routes>
+        <Route path="/" element={<MainLayout />}>
+          <Route index element={<Home />} />
+          <Route path="login" element={<Login />} />
+          <Route path="register" element={<Register />} />
+          <Route path="turfs" element={<Turfs />} />
+          <Route path="turfs/:id" element={<TurfDetails />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="about" element={<About />} />
+        </Route>
 
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route path="dashboard" element={<AdminDashboard />} />
-        <Route path="users" element={<AdminUsers />} />
-        <Route path="turfs" element={<AdminTurfs />} />
-        <Route path="bookings" element={<AdminBookings />} />
-        <Route path="settings" element={<Settings />} />
-      </Route>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="turfs" element={<AdminTurfs />} />
+          <Route path="turfs/create" element={<CreateTurf />} />
+          <Route path="bookings" element={<AdminBookings />} />
+          <Route path="settings" element={<Settings />} />
+        </Route>
 
-      <Route path="/owner" element={<OwnerLayout />}>
-        <Route path="dashboard" element={<OwnerDashboard />} />
-        <Route path="turfs" element={<OwnerTurfs />} />
-        <Route path="turfs/create" element={<CreateTurf />} />
-        <Route path="bookings" element={<OwnerBookings />} />
-        <Route path="settings" element={<Settings />} />
-      </Route>
-    </Routes>
+        <Route path="/owner" element={<OwnerLayout />}>
+          <Route path="dashboard" element={<OwnerDashboard />} />
+          <Route path="turfs" element={<OwnerTurfs />} />
+          <Route path="turfs/create" element={<CreateTurf />} />
+          <Route path="bookings" element={<OwnerBookings />} />
+          <Route path="settings" element={<Settings />} />
+        </Route>
+      </Routes>
+    </MotionConfig>
   );
 }
 

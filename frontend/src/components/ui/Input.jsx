@@ -8,7 +8,7 @@ const Input = forwardRef(({ label, error, className, ...props }, ref) => {
             <input
                 ref={ref}
                 className={cn(
-                    "w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:border-transparent transition-all",
+                    "w-full px-4 py-2.5 border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:border-transparent transition-all",
                     error ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:ring-primary/20 focus:border-primary",
                     className
                 )}

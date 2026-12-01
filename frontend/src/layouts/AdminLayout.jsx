@@ -11,13 +11,13 @@ const AdminLayout = () => {
     }
 
     return (
-        <div className="flex min-h-screen bg-slate-50">
+        <div className="flex min-h-screen bg-background">
             <Sidebar role="admin" />
-            <div className="flex-1 p-8 overflow-y-auto max-h-screen">
+            <main className="max-h-screen flex-1 overflow-y-auto p-4 md:p-8">
                 <div className="max-w-7xl mx-auto">
                     <Outlet />
                 </div>
-            </div>
+            </main>
             <Toaster position="top-right" />
         </div>
     );

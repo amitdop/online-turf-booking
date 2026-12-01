@@ -3,8 +3,9 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { MapPin, CheckCircle, Clock, Star, AlertCircle } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import toast from 'react-hot-toast';
-import api from '../../utils/api';
+import api, { getAssetUrl } from '../../utils/api';
 import { useSelector } from 'react-redux';
+import { motion } from 'framer-motion';
 
 const TurfDetails = () => {
     const { id } = useParams();
@@ -127,9 +128,10 @@ const TurfDetails = () => {
         <div className="py-8">
             <div className="rounded-3xl overflow-hidden h-[450px] mb-8 relative border border-slate-100 shadow-xl group">
                 <img 
-                    src={turf.images && turf.images[0] 
-                        ? (turf.images[0].startsWith('http') ? turf.images[0] : `http://localhost:5000${turf.images[0]}`)
-                        : 'https://images.unsplash.com/photo-1459865264687-595d652de67e?auto=format&fit=crop&q=80'} 
+                    src={getAssetUrl(
+                        turf.images?.[0] ||
+                        'https://images.unsplash.com/photo-1459865264687-595d652de67e?auto=format&fit=crop&q=80'
+                    )}
                     alt={turf.name} 
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-700" 
                     onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1459865264687-595d652de67e?auto=format&fit=crop&q=80' }}
@@ -138,7 +140,7 @@ const TurfDetails = () => {
                     <div>
                         <h1 className="text-4xl font-black text-white mb-2">{turf.name}</h1>
                         <div className="flex items-center gap-4 text-white/90">
-                            <span className="flex items-center gap-1 font-medium"><MapPin size={18} className="text-primary" /> {turf.location.city}</span>
+                            <span className="flex items-center gap-1 font-medium"><MapPin size={18} className="text-primary" /> {turf.city || turf.location?.city}</span>
                             <span className="flex items-center gap-1 font-bold text-yellow-400"><Star size={18} className="fill-yellow-400" /> {turf.rating?.toFixed(1) || '0.0'}</span>
                         </div>
                     </div>
@@ -221,9 +223,26 @@ const TurfDetails = () => {
                     </div>
                 </div>
 
-                <div>
-                    <div className="bg-white p-8 rounded-[2.5rem] shadow-2xl border border-slate-100 sticky top-24">
-                        <h3 className="text-3xl font-black mb-8 text-slate-900 tracking-tight">Reserve Spot</h3>
+                <motion.aside
+                    className="md:sticky md:top-24 md:self-start"
+                    initial={{ opacity: 0, x: 18, rotateY: -8 }}
+                    animate={{ opacity: 1, x: 0, rotateY: 0 }}
+                    transition={{ duration: 0.7, ease: 'easeOut' }}
+                    style={{ transformPerspective: 1200, transformOrigin: 'left center' }}
+                >
+                    <div className="book-panel rounded-[2rem] border-y border-r border-emerald-100 bg-white p-6 shadow-2xl shadow-primary/10 sm:p-8">
+                        <div className="mb-7 border-b border-emerald-100 pb-5">
+                            <p className="mb-2 text-[10px] font-black uppercase tracking-[0.2em] text-primary">Your game plan</p>
+                            <h3 className="text-3xl font-black tracking-tight text-slate-900">Reserve a spot</h3>
+                        </div>
+                        <div className="mb-6 grid grid-cols-3 gap-2" aria-label="Booking steps">
+                            {['Choose a day', 'Pick a slot', 'Play'].map((step, index) => (
+                                <div key={step} className="rounded-xl bg-accent px-2 py-2 text-center">
+                                    <span className="mb-1 block text-[10px] font-black text-primary">0{index + 1}</span>
+                                    <span className="text-[10px] font-bold text-slate-600">{step}</span>
+                                </div>
+                            ))}
+                        </div>
                         <div className="space-y-6">
                             <div>
                                 <label className="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2">Select Date</label>
@@ -285,9 +304,9 @@ const TurfDetails = () => {
                             </div>
                         </div>
                     </div>
+                </motion.aside>
                 </div>
             </div>
-        </div>
     );
 };
 

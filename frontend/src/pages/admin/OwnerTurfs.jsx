@@ -40,7 +40,7 @@ const OwnerTurfs = () => {
                         {turfs.map(turf => (
                             <tr key={turf._id} className="border-b border-gray-50 hover:bg-slate-50/50">
                                 <td className="p-4 font-medium text-slate-800">{turf.name}</td>
-                                <td className="p-4 text-gray-600">{turf.location?.city}</td>
+                                <td className="p-4 text-gray-600">{turf.city || turf.location?.city}</td>
                                 <td className="p-4 text-gray-600">★ {turf.rating.toFixed(1)}</td>
                                 <td className="p-4">
                                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${

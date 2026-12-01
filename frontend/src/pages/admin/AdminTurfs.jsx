@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../../utils/api';
 import toast from 'react-hot-toast';
 
@@ -42,7 +43,12 @@ const AdminTurfs = () => {
 
     return (
         <div>
-            <h1 className="text-3xl font-bold text-slate-800 mb-8">Manage Turfs</h1>
+            <div className="mb-8 flex items-center justify-between">
+                <h1 className="text-3xl font-bold text-slate-800">Manage Turfs</h1>
+                <Link to="/admin/turfs/create" className="rounded-lg bg-primary px-4 py-2 text-white transition hover:bg-primary-hover">
+                    Add New Turf
+                </Link>
+            </div>
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                 <table className="w-full text-left border-collapse">
                     <thead>
@@ -59,7 +65,7 @@ const AdminTurfs = () => {
                             <tr key={turf._id} className="border-b border-gray-50 hover:bg-slate-50/50">
                                 <td className="p-4 font-medium text-slate-800">{turf.name}</td>
                                 <td className="p-4 text-gray-600">{turf.owner?.name}</td>
-                                <td className="p-4 text-gray-600">{turf.location?.city}</td>
+                                <td className="p-4 text-gray-600">{turf.city || turf.location?.city}</td>
                                 <td className="p-4">
                                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                                         turf.isApproved ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'

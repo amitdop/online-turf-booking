@@ -21,8 +21,8 @@ const OwnerDashboard = () => {
 
     const statCards = [
         { title: 'Total Earnings', value: `₹${(stats.totalRevenue || 0).toLocaleString()}`, icon: <IndianRupee size={24} className="text-emerald-600" />, bg: 'bg-emerald-50' },
-        { title: 'Total Bookings', value: stats.totalBookings || 0, icon: <Calendar size={24} className="text-blue-600" />, bg: 'bg-blue-50' },
-        { title: 'Total Turfs', value: stats.totalTurfs || 0, icon: <MapPin size={24} className="text-orange-600" />, bg: 'bg-orange-50' },
+        { title: 'Total Bookings', value: stats.totalBookings || 0, icon: <Calendar size={24} className="text-green-700" />, bg: 'bg-green-50' },
+        { title: 'Total Turfs', value: stats.totalTurfs || 0, icon: <MapPin size={24} className="text-lime-700" />, bg: 'bg-lime-50' },
         { title: 'Avg Rating', value: (stats.avgRating || 0).toFixed(1), icon: <Star size={24} className="text-yellow-500" />, bg: 'bg-yellow-50' },
     ];
 
@@ -47,7 +47,7 @@ const OwnerDashboard = () => {
                 ))}
             </div>
 
-            <div className="bg-slate-900 p-10 rounded-[3rem] text-white relative overflow-hidden shadow-2xl">
+            <div className="bg-[#103c25] p-10 rounded-[3rem] text-white relative overflow-hidden shadow-2xl">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-primary/20 rounded-full blur-[100px] -mr-32 -mt-32"></div>
                 <div className="relative z-10">
                     <h2 className="text-3xl font-black mb-4">Welcome back, Partner!</h2>

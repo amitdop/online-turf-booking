@@ -34,13 +34,20 @@ const turfSchema = mongoose.Schema(
             required: true,
         },
         location: {
-            address: { type: String, required: true },
-            city: { type: String, required: true },
-            coordinates: {
-                lat: { type: Number },
-                lng: { type: Number },
+            type: mongoose.Schema.Types.Mixed,
+            validate: {
+                validator: (location) =>
+                    !location ||
+                    (location.type === 'Point' &&
+                        Array.isArray(location.coordinates) &&
+                        location.coordinates.length === 2 &&
+                        location.coordinates.every(Number.isFinite)) ||
+                    (typeof location.address === 'string' && typeof location.city === 'string'),
+                message: 'Location must be a GeoJSON point or a legacy address/city object',
             },
         },
+        address: { type: String },
+        city: { type: String },
         sports: [
             {
                 type: String,
@@ -84,6 +91,11 @@ const turfSchema = mongoose.Schema(
     {
         timestamps: true,
     }
+);
+
+turfSchema.index(
+    { location: '2dsphere' },
+    { partialFilterExpression: { 'location.type': 'Point' } }
 );
 
 const Turf = mongoose.model('Turf', turfSchema);

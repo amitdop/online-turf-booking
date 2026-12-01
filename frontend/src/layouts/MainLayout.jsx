@@ -5,9 +5,9 @@ import { Toaster } from 'react-hot-toast';
 
 const MainLayout = () => {
     return (
-        <div className="flex flex-col min-h-screen bg-background">
+        <div className="flex min-h-screen flex-col bg-background">
             <Navbar />
-            <main className="flex-grow container mx-auto px-4 py-8">
+            <main className="container mx-auto w-full flex-grow px-4 py-8 md:px-6">
                 <Outlet />
             </main>
             <Footer />

@@ -1,19 +1,25 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { LocateFixed } from 'lucide-react';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
 import toast from 'react-hot-toast';
-import api from '../../utils/api';
+import api, { getAssetUrl } from '../../utils/api';
 
 const CreateTurf = () => {
     const navigate = useNavigate();
+    const { userInfo } = useSelector((state) => state.auth);
     const [image, setImage] = useState('');
     const [uploading, setUploading] = useState(false);
+    const [locationMessage, setLocationMessage] = useState('');
     const [formData, setFormData] = useState({
         name: '',
         description: '',
         address: '',
         city: '',
+        latitude: '',
+        longitude: '',
         sports: '',
         facilities: '',
         openTime: '06:00',
@@ -39,7 +45,7 @@ const CreateTurf = () => {
             };
 
             const { data } = await api.post('/upload', uploadData, config);
-            setImage(`http://localhost:5000${data.image}`);
+            setImage(getAssetUrl(data.image));
             toast.success('Image uploaded successfully');
         } catch (error) {
             toast.error('Image upload failed');
@@ -48,13 +54,56 @@ const CreateTurf = () => {
         }
     };
 
+    const useCurrentLocation = () => {
+        if (!navigator.geolocation) {
+            setLocationMessage('Location is unavailable in this browser. Enter the coordinates manually.');
+            return;
+        }
+
+        setLocationMessage('');
+        navigator.geolocation.getCurrentPosition(
+            ({ coords }) => {
+                setFormData((current) => ({
+                    ...current,
+                    latitude: coords.latitude.toFixed(6),
+                    longitude: coords.longitude.toFixed(6),
+                }));
+            },
+            () => setLocationMessage('We could not access your location. Enter the coordinates manually.'),
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+        const latitude = Number(formData.latitude);
+        const longitude = Number(formData.longitude);
+        if (
+            formData.latitude === '' ||
+            formData.longitude === '' ||
+            !Number.isFinite(latitude) ||
+            latitude < -90 ||
+            latitude > 90 ||
+            !Number.isFinite(longitude) ||
+            longitude < -180 ||
+            longitude > 180
+        ) {
+            toast.error('Enter valid latitude and longitude coordinates');
+            return;
+        }
+
         try {
             const payload = {
                 name: formData.name,
                 description: formData.description,
-                location: { address: formData.address, city: formData.city },
+                address: formData.address,
+                city: formData.city,
+                location: {
+                    type: 'Point',
+                    coordinates: [longitude, latitude],
+                    address: formData.address,
+                    city: formData.city,
+                },
                 sports: formData.sports.split(',').map(s => s.trim()),
                 facilities: formData.facilities.split(',').map(f => f.trim()),
                 operatingHours: { start: formData.openTime, end: formData.closeTime },
@@ -67,8 +116,12 @@ const CreateTurf = () => {
             };
             
             await api.post('/turfs', payload);
-            toast.success('Turf created successfully! Waiting for admin approval.');
-            navigate('/owner/turfs');
+            toast.success(
+                userInfo?.role === 'admin'
+                    ? 'Turf created successfully!'
+                    : 'Turf created successfully! Waiting for admin approval.'
+            );
+            navigate(userInfo?.role === 'admin' ? '/admin/turfs' : '/owner/turfs');
         } catch (error) {
             toast.error(error.response?.data?.message || 'Error creating turf');
         }
@@ -93,6 +146,20 @@ const CreateTurf = () => {
                     <Input label="Address" name="address" required onChange={handleChange} />
                     <Input label="City" name="city" required onChange={handleChange} />
                 </div>
+                <div>
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                        <h2 className="text-lg font-bold text-slate-800">Turf Coordinates</h2>
+                        <Button type="button" variant="outline" className="flex items-center gap-2" onClick={useCurrentLocation}>
+                            <LocateFixed size={17} />
+                            Use my current location
+                        </Button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <Input label="Latitude" type="number" name="latitude" min="-90" max="90" step="any" value={formData.latitude} required onChange={handleChange} />
+                        <Input label="Longitude" type="number" name="longitude" min="-180" max="180" step="any" value={formData.longitude} required onChange={handleChange} />
+                    </div>
+                    {locationMessage && <p role="status" className="mt-2 text-sm text-amber-700">{locationMessage}</p>}
+                </div>
                 <Input label="Sports (comma separated)" name="sports" placeholder="e.g., Football, Cricket" required onChange={handleChange} />
                 <Input label="Facilities (comma separated)" name="facilities" placeholder="e.g., Floodlights, Washrooms" required onChange={handleChange} />
                 
@@ -107,7 +174,7 @@ const CreateTurf = () => {
                     {uploading && <p className="text-sm mt-2 text-primary font-semibold">Uploading image...</p>}
                     {image && (
                         <div className="mt-4 rounded-lg overflow-hidden h-48 w-full border border-gray-200 shadow-sm">
-                            <img src={image} alt="Preview" className="w-full h-full object-cover" />
+                            <img src={getAssetUrl(image)} alt="Preview" className="w-full h-full object-cover" />
                         </div>
                     )}
                 </div>

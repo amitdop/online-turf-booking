@@ -1,7 +1,7 @@
 import { cn } from '../../utils/cn';
 
 const Button = ({ children, variant = 'primary', className, ...props }) => {
-    const baseStyles = "px-4 py-2 rounded-lg font-medium transition-all focus:outline-none focus:ring-2 focus:ring-offset-2";
+    const baseStyles = "px-4 py-2 rounded-xl font-semibold transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:translate-y-0 disabled:opacity-60";
     
     const variants = {
         primary: "bg-primary text-white hover:bg-primary-hover focus:ring-primary",

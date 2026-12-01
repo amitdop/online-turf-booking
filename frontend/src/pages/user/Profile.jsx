@@ -66,7 +66,7 @@ const Profile = () => {
                         .row { display: flex; justify-content: space-between; margin-bottom: 15px; }
                         .label { color: #888; font-weight: bold; }
                         .value { font-weight: bold; }
-                        .total { font-size: 24px; color: #4F46E5; margin-top: 20px; border-top: 2px solid #f0f0f0; pt: 20px; }
+                        .total { font-size: 24px; color: #14532d; margin-top: 20px; border-top: 2px solid #f0f0f0; pt: 20px; }
                         .stamp { color: #059669; border: 3px solid #059669; padding: 10px 20px; border-radius: 10px; display: inline-block; transform: rotate(-5deg); margin-top: 20px; font-weight: bold; }
                     </style>
                 </head>

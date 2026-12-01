@@ -13,31 +13,55 @@ A complete, production-ready full-stack web application for booking sports turfs
 
 ## Prerequisites
 - Node.js (v18 or higher)
-- MongoDB running locally (or modify `MONGO_URI` in `backend/.env` for MongoDB Atlas)
+- A MongoDB instance, local or hosted
 
 ## Setup Instructions
 
-### 1. Database Setup
-Ensure MongoDB is running locally on `mongodb://127.0.0.1:27017` or update the `MONGO_URI` in `backend/.env`.
+### 1. Install dependencies and configure
 
-### 2. Backend Setup
-Navigate to the backend folder, install dependencies, and seed the database.
+From the project root, install both applications' dependencies:
 ```bash
-cd backend
-npm install
-npm run seed  # Imports dummy users and turfs
-npm run dev   # Starts the Express server on port 5000
+npm run setup
 ```
-*Note: The backend will be running at `http://localhost:5000`.*
 
-### 3. Frontend Setup
-Open a new terminal, navigate to the frontend folder, install dependencies, and start Vite.
+Copy `backend/.env.example` to `backend/.env` and set `MONGO_URI` and a private
+`JWT_SECRET`. The default MongoDB URI is for a MongoDB server running on this
+machine. If using Atlas, use the connection URI from your own Atlas project and
+allow the backend host's outbound IP in Atlas Network Access.
+
+### 2. Run locally
+
+Start the backend and Vite frontend together:
 ```bash
-cd frontend
-npm install
 npm run dev
 ```
-*Note: The frontend will be running at `http://localhost:5173`.*
+
+Vite runs at `http://localhost:5173` and proxies `/api` and `/uploads` to the
+backend on port 5000. Set `API_PROXY_TARGET` if the backend is running elsewhere.
+Set `PORT` in `backend/.env` to change the backend port.
+
+### 3. Production build and start
+
+Build the frontend, then start the backend, which serves both the API and the
+built frontend from one origin:
+```bash
+npm run build
+npm start
+```
+
+Set `NODE_ENV=production`, `MONGO_URI`, and `JWT_SECRET` in the deployment
+environment. `PORT` is optional and defaults to 5000. A production build is
+required before starting in production mode. The production frontend uses the
+same-origin `/api` path.
+
+### Sample data
+
+Run the seeder from the project root when desired:
+```bash
+npm run seed
+```
+The seeder can be run repeatedly; it updates the sample users and Nashik turf
+records without deleting other users or turfs.
 
 ## Test Accounts
 After running `npm run seed`, you can use these accounts to log in:

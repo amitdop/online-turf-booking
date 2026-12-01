@@ -52,29 +52,29 @@ const Sidebar = ({ role }) => {
 
             {/* Sidebar */}
             <div className={`
-                fixed inset-y-0 left-0 z-40 w-72 bg-slate-900 text-white p-6 flex flex-col transform transition-transform duration-300 ease-in-out shadow-2xl
+                fixed inset-y-0 left-0 z-40 w-72 bg-gradient-to-b from-[#14532d] to-[#103c25] p-6 text-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-in-out
                 md:relative md:translate-x-0
                 ${isOpen ? 'translate-x-0' : '-translate-x-full'}
             `}>
                 <div className="mb-12 mt-4 flex items-center justify-between">
                     <Link to="/" className="group">
-                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] mb-1 block">Platform</span>
-                        <h2 className="text-2xl font-black text-white group-hover:text-primary transition">
-                            {role === 'admin' ? 'ADMIN' : 'OWNER'} <span className="text-primary font-light">PANEL</span>
+                        <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-200/60">Platform</span>
+                        <h2 className="text-2xl font-black text-white transition group-hover:text-emerald-100">
+                            {role === 'admin' ? 'ADMIN' : 'OWNER'} <span className="font-light text-emerald-300">PANEL</span>
                         </h2>
                     </Link>
                     {pendingCount > 0 && (
                         <div className="relative group cursor-help" title={`${pendingCount} Pending Requests`}>
                             <Bell className="text-yellow-400 animate-bounce" size={20} />
-                            <span className="absolute -top-1 -right-1 bg-red-600 text-white text-[8px] font-black w-4 h-4 rounded-full flex items-center justify-center border-2 border-slate-900">
+                            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[#14532d] bg-red-600 text-[8px] font-black text-white">
                                 {pendingCount}
                             </span>
                         </div>
                     )}
                 </div>
 
-                <nav className="space-y-3 flex-grow">
-                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-4 ml-4">Main Menu</p>
+                <nav className="flex-grow space-y-3">
+                    <p className="mb-4 ml-4 text-[10px] font-black uppercase tracking-widest text-emerald-100/50">Main Menu</p>
                     {links.map((link) => {
                         const isActive = location.pathname.startsWith(link.path);
                         return (
@@ -84,8 +84,8 @@ const Sidebar = ({ role }) => {
                                 onClick={() => setIsOpen(false)}
                                 className={`flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 group relative ${
                                     isActive 
-                                        ? 'bg-primary text-white shadow-lg shadow-primary/20 scale-[1.02]' 
-                                        : 'hover:bg-slate-800/50 text-slate-400 hover:text-white'
+                                        ? 'scale-[1.02] bg-emerald-50 text-primary shadow-lg shadow-black/10'
+                                        : 'text-emerald-50/65 hover:bg-white/10 hover:text-white'
                                 }`}
                             >
                                 <span className={`transition-transform duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-110'}`}>
@@ -105,12 +105,12 @@ const Sidebar = ({ role }) => {
                     })}
                 </nav>
 
-                <div className="mt-auto pt-8 border-t border-slate-800/50">
-                    <div className="bg-slate-800/30 p-4 rounded-2xl border border-slate-700/30">
-                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">System Status</p>
+                <div className="mt-auto border-t border-white/10 pt-8">
+                    <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                        <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-emerald-100/50">System Status</p>
                         <div className="flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-                            <span className="text-xs font-bold text-slate-300">Server Online</span>
+                            <span className="text-xs font-bold text-emerald-50/80">Server Online</span>
                         </div>
                     </div>
                 </div>

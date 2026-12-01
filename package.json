@@ -1,0 +1,13 @@
+{
+  "name": "online-turf-booking",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "npm ci --prefix backend && npm ci --prefix frontend",
+    "dev": "node scripts/dev.js",
+    "build": "npm run build --prefix frontend",
+    "start": "node scripts/start.js",
+    "seed": "npm run seed --prefix backend"
+  }
+}

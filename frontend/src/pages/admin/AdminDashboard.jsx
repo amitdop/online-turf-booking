@@ -38,8 +38,8 @@ const AdminDashboard = () => {
             title: 'Active Bookings', 
             value: stats.totalBookings || 0, 
             icon: <Calendar size={24} />, 
-            color: 'text-blue-600', 
-            bg: 'bg-blue-50', 
+            color: 'text-green-700',
+            bg: 'bg-green-50',
             trend: stats.trends?.bookings?.value,
             isUp: stats.trends?.bookings?.isUp 
         },
@@ -47,16 +47,16 @@ const AdminDashboard = () => {
             title: 'Total Members', 
             value: stats.totalUsers || 0, 
             icon: <Users size={24} />, 
-            color: 'text-purple-600', 
-            bg: 'bg-purple-50', 
+            color: 'text-emerald-700',
+            bg: 'bg-emerald-50',
             status: 'Verified' 
         },
         { 
             title: 'Listed Turfs', 
             value: stats.totalTurfs || 0, 
             icon: <MapPin size={24} />, 
-            color: 'text-orange-600', 
-            bg: 'bg-orange-50', 
+            color: 'text-lime-700',
+            bg: 'bg-lime-50',
             status: 'Active' 
         },
     ];
@@ -118,8 +118,8 @@ const AdminDashboard = () => {
                         <AreaChart data={stats.monthlyData || []}>
                             <defs>
                                 <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.15}/>
-                                    <stop offset="95%" stopColor="#4F46E5" stopOpacity={0}/>
+                                    <stop offset="5%" stopColor="#14532d" stopOpacity={0.15}/>
+                                    <stop offset="95%" stopColor="#14532d" stopOpacity={0}/>
                                 </linearGradient>
                             </defs>
                             <CartesianGrid strokeDasharray="8 8" vertical={false} stroke="#f1f5f9" />
@@ -138,21 +138,21 @@ const AdminDashboard = () => {
                                 dx={-15}
                             />
                             <Tooltip 
-                                cursor={{ stroke: '#4F46E5', strokeWidth: 2, strokeDasharray: '5 5' }}
+                                cursor={{ stroke: '#14532d', strokeWidth: 2, strokeDasharray: '5 5' }}
                                 contentStyle={{borderRadius: '1.5rem', border: 'none', boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.15)', padding: '1.5rem'}}
-                                itemStyle={{fontWeight: 900, color: '#4F46E5', fontSize: '14px'}}
+                                itemStyle={{fontWeight: 900, color: '#14532d', fontSize: '14px'}}
                                 labelStyle={{fontWeight: 900, marginBottom: '0.5rem', color: '#1e293b', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.1em'}}
                                 formatter={(value) => [`₹${value.toLocaleString()}`, 'Monthly Revenue']}
                             />
                             <Area 
                                 type="monotone" 
                                 dataKey="revenue" 
-                                stroke="#4F46E5" 
+                                stroke="#14532d"
                                 strokeWidth={5} 
                                 fillOpacity={1} 
                                 fill="url(#colorRev)" 
-                                dot={{r: 6, fill: '#4F46E5', strokeWidth: 3, stroke: '#fff'}} 
-                                activeDot={{r: 10, strokeWidth: 0, fill: '#4F46E5'}} 
+                                dot={{r: 6, fill: '#14532d', strokeWidth: 3, stroke: '#fff'}}
+                                activeDot={{r: 10, strokeWidth: 0, fill: '#14532d'}}
                             />
                         </AreaChart>
                     </ResponsiveContainer>
@@ -160,7 +160,7 @@ const AdminDashboard = () => {
             </div>
 
             <div className="grid md:grid-cols-2 gap-8">
-                <div className="bg-slate-900 p-10 rounded-[3rem] shadow-2xl text-white flex items-center justify-between relative overflow-hidden group">
+                <div className="bg-[#103c25] p-10 rounded-[3rem] shadow-2xl text-white flex items-center justify-between relative overflow-hidden group">
                     <div className="absolute top-0 right-0 w-64 h-64 bg-primary/20 rounded-full blur-[100px] -mr-32 -mt-32"></div>
                     <div className="relative z-10">
                         <h4 className="text-[10px] font-black text-primary uppercase tracking-[0.3em] mb-3">Platform Status</h4>

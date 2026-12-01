@@ -1,5 +1,31 @@
 import Turf from '../models/Turf.js';
 
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const withLocationFields = (turf) => {
+    const legacyLocation = turf.location?.type === 'Point' ? null : turf.location;
+    return {
+        ...turf,
+        address: turf.address || legacyLocation?.address || turf.location?.address,
+        city: turf.city || legacyLocation?.city || turf.location?.city,
+    };
+};
+
+const getSearchFilter = (search) => {
+    if (!search) return null;
+
+    const expression = new RegExp(escapeRegex(search), 'i');
+    return {
+        $or: [
+            { name: expression },
+            { city: expression },
+            { address: expression },
+            { 'location.city': expression },
+            { 'location.address': expression },
+        ],
+    };
+};
+
 // @desc    Fetch all turfs (with pagination and search/filter)
 // @route   GET /api/turfs
 // @access  Public
@@ -8,31 +34,92 @@ const getTurfs = async (req, res) => {
         const pageSize = 10;
         const page = Number(req.query.pageNumber) || 1;
 
-        const keyword = req.query.keyword
+        const searchFilter = getSearchFilter(req.query.search);
+        const keywordFilter = req.query.keyword
+            ? { name: new RegExp(escapeRegex(req.query.keyword), 'i') }
+            : null;
+        const cityFilter = req.query.location
             ? {
-                  name: {
-                      $regex: req.query.keyword,
-                      $options: 'i',
-                  },
+                  $or: [
+                      { city: new RegExp(escapeRegex(req.query.location), 'i') },
+                      { 'location.city': new RegExp(escapeRegex(req.query.location), 'i') },
+                  ],
               }
-            : {};
-            
-        const locationFilter = req.query.location
-            ? { 'location.city': { $regex: req.query.location, $options: 'i' } }
-            : {};
-            
+            : null;
         const sportFilter = req.query.sport
-            ? { sports: { $in: [req.query.sport] } }
-            : {};
+            ? { sports: new RegExp(`^${escapeRegex(req.query.sport)}$`, 'i') }
+            : null;
 
-        const filter = { ...keyword, ...locationFilter, ...sportFilter, isApproved: true };
+        const filter = { isApproved: true };
+        const conditions = [searchFilter, keywordFilter, cityFilter, sportFilter].filter(Boolean);
+        if (conditions.length) filter.$and = conditions;
 
         const count = await Turf.countDocuments(filter);
-        const turfs = await Turf.find(filter)
+        const turfs = (await Turf.find(filter)
             .limit(pageSize)
-            .skip(pageSize * (page - 1));
+            .skip(pageSize * (page - 1))
+            .lean()).map(withLocationFields);
 
         res.json({ turfs, page, pages: Math.ceil(count / pageSize) });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// @desc    Fetch approved turfs near a coordinate
+// @route   GET /api/turfs/nearby
+// @access  Public
+const getNearbyTurfs = async (req, res) => {
+    const latValue = req.query.lat;
+    const lngValue = req.query.lng;
+    const lat = Number(req.query.lat);
+    const lng = Number(req.query.lng);
+    const radius = req.query.radius === undefined ? 15 : Number(req.query.radius);
+
+    if (
+        typeof latValue !== 'string' ||
+        latValue.trim() === '' ||
+        typeof lngValue !== 'string' ||
+        lngValue.trim() === '' ||
+        !Number.isFinite(lat) ||
+        lat < -90 ||
+        lat > 90 ||
+        !Number.isFinite(lng) ||
+        lng < -180 ||
+        lng > 180 ||
+        !Number.isFinite(radius) ||
+        radius <= 0
+    ) {
+        return res.status(400).json({ message: 'Valid latitude, longitude, and positive radius are required' });
+    }
+
+    try {
+        const query = { isApproved: true, 'location.type': 'Point' };
+        if (req.query.sport) {
+            query.sports = new RegExp(`^${escapeRegex(req.query.sport)}$`, 'i');
+        }
+
+        const searchFilter = getSearchFilter(req.query.search);
+        const pipeline = [
+            {
+                $geoNear: {
+                    near: { type: 'Point', coordinates: [lng, lat] },
+                    key: 'location',
+                    distanceField: 'distanceMeters',
+                    maxDistance: radius * 1000,
+                    spherical: true,
+                    query,
+                },
+            },
+        ];
+        if (searchFilter) pipeline.push({ $match: searchFilter });
+        pipeline.push(
+            { $addFields: { distanceKm: { $divide: ['$distanceMeters', 1000] } } },
+            { $project: { distanceMeters: 0 } }
+        );
+
+        const turfs = (await Turf.aggregate(pipeline)).map(withLocationFields);
+        res.json({ turfs });
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
@@ -43,10 +130,12 @@ const getTurfs = async (req, res) => {
 // @access  Public
 const getTurfById = async (req, res) => {
     try {
-        const turf = await Turf.findById(req.params.id).populate('owner', 'name email');
+        const turf = await Turf.findById(req.params.id)
+            .populate('owner', 'name email')
+            .lean();
 
         if (turf) {
-            res.json(turf);
+            res.json(withLocationFields(turf));
         } else {
             res.status(404).json({ message: 'Turf not found' });
         }
@@ -71,10 +160,48 @@ const createTurf = async (req, res) => {
             pricing,
         } = req.body;
 
+        const address = req.body.address || location?.address;
+        const city = req.body.city || location?.city;
+        const suppliedCoordinates = Array.isArray(location?.coordinates)
+            ? location.coordinates
+            : location?.coordinates && typeof location.coordinates === 'object'
+              ? [location.coordinates.lng, location.coordinates.lat]
+              : [req.body.longitude ?? req.body.lng, req.body.latitude ?? req.body.lat];
+        const [longitude, latitude] = suppliedCoordinates.map(Number);
+
+        if (
+            !address ||
+            !city ||
+            suppliedCoordinates.length !== 2 ||
+            suppliedCoordinates.some((coordinate) =>
+                coordinate === undefined ||
+                coordinate === null ||
+                coordinate === '' ||
+                typeof coordinate === 'boolean'
+            ) ||
+            !Number.isFinite(latitude) ||
+            latitude < -90 ||
+            latitude > 90 ||
+            !Number.isFinite(longitude) ||
+            longitude < -180 ||
+            longitude > 180
+        ) {
+            return res.status(400).json({
+                message: 'Address, city, and valid latitude/longitude coordinates are required',
+            });
+        }
+
         const turf = new Turf({
             name,
             description,
-            location,
+            location: {
+                type: 'Point',
+                coordinates: [longitude, latitude],
+                address,
+                city,
+            },
+            address,
+            city,
             sports,
             images,
             facilities,
@@ -96,8 +223,8 @@ const createTurf = async (req, res) => {
 // @access  Private/Admin
 const getAllTurfsAdmin = async (req, res) => {
     try {
-        const turfs = await Turf.find({}).populate('owner', 'name email');
-        res.json(turfs);
+        const turfs = await Turf.find({}).populate('owner', 'name email').lean();
+        res.json(turfs.map(withLocationFields));
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
@@ -126,8 +253,8 @@ const approveTurf = async (req, res) => {
 // @access  Private/Owner
 const getOwnerTurfs = async (req, res) => {
     try {
-        const turfs = await Turf.find({ owner: req.user._id });
-        res.json(turfs);
+        const turfs = await Turf.find({ owner: req.user._id }).lean();
+        res.json(turfs.map(withLocationFields));
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
@@ -190,4 +317,14 @@ const createTurfReview = async (req, res) => {
     }
 };
 
-export { getTurfs, getTurfById, createTurf, getAllTurfsAdmin, approveTurf, getOwnerTurfs, deleteTurf, createTurfReview };
+export {
+    getTurfs,
+    getNearbyTurfs,
+    getTurfById,
+    createTurf,
+    getAllTurfsAdmin,
+    approveTurf,
+    getOwnerTurfs,
+    deleteTurf,
+    createTurfReview,
+};
